@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Report Analysis Results{% endblock %}
+
+{% block content %}
+<div class="professional-container">
+    <div class="professional-header">
+        <h1><i class="fas fa-file-medical me-3"></i>Medical Report Analysis</h1>
+        <p>Analysis results for: <strong>{{ filename }}</strong></p>
+    </div>
+
+    <!-- Diseases Found Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="professional-card">
+            <div class="professional-header">
+                <h3>Top Medical Conditions Identified</h3>
+                <p><strong>Showing {{ diseases_found|length }} most relevant condition(s) from your report</strong></p>
+            </div>
+            <div class="card-body p-4">
+                {% if diseases_found %}
+                    <div class="row">
+                        {% for disease in diseases_found %}
+                            <div class="col-md-6 mb-3">
+                                <div class="alert alert-primary d-flex align-items-center">
+                                    <i class="fas fa-stethoscope me-2"></i>
+                                    <strong>{{ loop.index }}. {{ disease }}</strong>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        No specific diseases identified in the report.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Precise Analysis Results -->
+<div class="row">
+    <div class="col-12">
+        <div class="professional-card">
+            <div class="professional-header">
+                <h3>Precise Health Analysis</h3>
+                <p><strong>Top {{ analysis_results|length }} most relevant predictions based on your report</strong></p>
+            </div>
+            <div class="card-body p-4">
+                {% if analysis_results %}
+                    {% for disease, analysis in analysis_results.items() %}
+                        <div class="mb-4 p-4 border rounded" style="border-left: 4px solid 
+                            {% if analysis.severity == 'High' %}#dc3545
+                            {% elif analysis.severity == 'Moderate' %}#ffc107
+                            {% else %}#28a745{% endif %};">
+                            
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    <h4 class="mb-1 text-primary">{{ disease }}</h4>
+                                    <small class="text-muted">{{ analysis.category }}</small>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-center">
+                                        <div class="h5 mb-1">{{ analysis.confidence }}</div>
+                                        <small>Confidence</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-center">
+                                        <span class="professional-badge 
+                                              {% if analysis.severity == 'High' %}status-danger
+                                              {% elif analysis.severity == 'Moderate' %}status-warning
+                                              {% else %}status-completed{% endif %}">
+                                            {{ analysis.severity }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    {% if analysis.requires_monitoring %}
+                                        <span class="badge bg-warning text-dark">Monitor</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Stable</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-3">
+                                    <small class="text-muted">{{ analysis.recommendation }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                        <h5>No Precise Predictions Available</h5>
+                        <p class="text-muted">Unable to generate precise predictions from the uploaded report.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Analysis Results -->
+    <div class="row">
+        <div class="col-12">
+            <div class="professional-card">
+                <div class="professional-header">
+                    <h3>Current Health Analysis</h3>
+                    <p>Based on diseases present in your medical report</p>
+                </div>
+                <div class="card-body p-4">
+                    {% if analysis_results %}
+                        {% for disease, analysis in analysis_results.items() %}
+                            <div class="mb-4 p-4 border rounded">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3">
+                                        <h5 class="mb-1 text-primary">{{ disease }}</h5>
+                                        <small class="text-muted">{{ analysis.category }}</small>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="text-center">
+                                            <span class="professional-badge 
+                                                  {% if analysis.severity == 'High' %}status-danger
+                                                  {% elif analysis.severity == 'Moderate' %}status-warning
+                                                  {% else %}status-completed{% endif %}">
+                                                {{ analysis.severity }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="text-center">
+                                            <strong>{{ analysis.status }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        {% if analysis.requires_monitoring %}
+                                            <span class="badge bg-warning">Monitor</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Stable</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <small class="text-muted">{{ analysis.recommendation }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                            <h5>No Analysis Available</h5>
+                            <p class="text-muted">Unable to generate analysis from the uploaded report.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Important Notice -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h5><i class="fas fa-info-circle me-2"></i>Important Notice</h5>
+                <ul class="mb-0">
+                    <li>This analysis is based only on diseases mentioned in your uploaded report</li>
+                    <li>Results are for informational purposes only and not a substitute for professional medical advice</li>
+                    <li>Please consult with your healthcare provider for proper diagnosis and treatment</li>
+                    <li>Analysis results are not saved and are shown for immediate reference only</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('upload_medical_report') }}" class="btn-outline-professional me-3">
+                <i class="fas fa-upload me-2"></i>Upload Another Report
+            </a>
+            <a href="{{ url_for('patient_dashboard') }}" class="btn-professional">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

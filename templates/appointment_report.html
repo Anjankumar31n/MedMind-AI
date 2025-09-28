@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Report{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card" id="reportCard">
+            <div class="card-header text-center bg-primary text-white">
+                <h3><i class="fas fa-hospital"></i> {{ appointment.hospital_name }}</h3>
+                <p class="mb-0">{{ appointment.hospital_address }}</p>
+                <hr class="text-white">
+                <h4><i class="fas fa-file-medical-alt"></i> MEDICAL REPORT</h4>
+            </div>
+            <div class="card-body">
+                <!-- Header Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5 class="text-primary">Patient Information</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td>{{ appointment.patient_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Age:</strong></td>
+                                <td>{{ appointment.age }} years</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gender:</strong></td>
+                                <td>{{ appointment.gender }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td>{{ appointment.patient_phone }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ appointment.patient_email }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-success">Doctor Information</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Doctor:</strong></td>
+                                <td>Dr. {{ appointment.doctor_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Specialization:</strong></td>
+                                <td>{{ appointment.specialization }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Appointment Date:</strong></td>
+                                <td>{{ appointment.appointment_date }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Appointment Time:</strong></td>
+                                <td>{{ appointment.appointment_time }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Report Date:</strong></td>
+                                <td>{{ appointment.created_at.strftime('%Y-%m-%d') if appointment.created_at else 'N/A' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Medical Details -->
+                <div class="mb-4">
+                    <h5 class="text-info"><i class="fas fa-clipboard-list"></i> Chief Complaint</h5>
+                    <p class="border p-3 bg-light">{{ appointment.reason }}</p>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="text-info"><i class="fas fa-notes-medical"></i> Consultation Notes</h5>
+                    <div class="border p-3 bg-light">
+                        {{ appointment.notes|replace('\n', '<br>')|safe }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="text-warning"><i class="fas fa-diagnoses"></i> Diagnosis</h5>
+                    <div class="border p-3 bg-light">
+                        {{ appointment.diagnosis|replace('\n', '<br>')|safe }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="text-success"><i class="fas fa-procedures"></i> Treatment Plan</h5>
+                    <div class="border p-3 bg-light">
+                        {{ appointment.treatment|replace('\n', '<br>')|safe }}
+                    </div>
+                </div>
+
+                {% if appointment.prescription %}
+                <div class="mb-4">
+                    <h5 class="text-danger"><i class="fas fa-prescription-bottle-alt"></i> Prescription</h5>
+                    <div class="border p-3 bg-light">
+                        {{ appointment.prescription|replace('\n', '<br>')|safe }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if appointment.next_visit %}
+                <div class="mb-4">
+                    <h5 class="text-primary"><i class="fas fa-calendar-plus"></i> Next Visit</h5>
+                    <p class="border p-3 bg-light">
+                        <strong>Scheduled for: {{ appointment.next_visit }}</strong><br>
+                        Please follow up on the scheduled date for continued care.
+                    </p>
+                </div>
+                {% endif %}
+
+                <!-- Footer -->
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="text-muted small">
+                            <strong>Note:</strong> This is a computer-generated report. 
+                            Please consult your doctor for any clarifications.
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="border-top pt-3">
+                            <strong>Dr. {{ appointment.doctor_name }}</strong><br>
+                            <small>{{ appointment.specialization }}</small><br>
+                            <small>{{ appointment.hospital_name }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="text-center mt-3 no-print">
+            <button onclick="window.print()" class="btn btn-primary btn-lg me-3">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+            <button onclick="downloadPDF()" class="btn btn-success btn-lg me-3">
+                <i class="fas fa-download"></i> Download PDF
+            </button>
+            {% if session.user_type == 'patient' %}
+                <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    body {
+        font-size: 12px;
+    }
+}
+</style>
+
+<script>
+function downloadPDF() {
+    window.print();
+    // Note: For actual PDF generation, you might want to use libraries like jsPDF or server-side PDF generation
+}
+</script>
+{% endblock %}

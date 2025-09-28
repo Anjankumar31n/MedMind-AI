@@ -1,0 +1,550 @@
+{% extends "base.html" %}
+
+{% block title %}Medical History - MedCare{% endblock %}
+
+{% block content %}
+<style>
+:root {
+    --primary-blue: #2c5282;
+    --primary-light: #3182ce;
+    --primary-dark: #1a365d;
+    --white: #ffffff;
+    --gray-50: #f7fafc;
+    --gray-100: #edf2f7;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e0;
+    --gray-400: #a0aec0;
+    --gray-500: #718096;
+    --gray-600: #4a5568;
+    --gray-700: #2d3748;
+    --gray-800: #1a202c;
+    --success: #38a169;
+    --warning: #d69e2e;
+    --danger: #e53e3e;
+    --info: #3182ce;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--gray-50);
+    color: var(--gray-700);
+}
+
+.professional-header {
+    background: linear-gradient(135deg, var(--white) 0%, var(--gray-50) 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--gray-200);
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.professional-header h1 {
+    color: var(--gray-800);
+    font-weight: 600;
+    margin: 0;
+}
+
+.professional-header p {
+    color: var(--gray-500);
+    margin: 0.5rem 0 0 0;
+    font-weight: 400;
+}
+
+.professional-card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--gray-200);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.professional-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+    border-color: var(--primary-light);
+}
+
+.btn-professional {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-light) 100%);
+    border: none;
+    color: var(--white);
+    font-weight: 500;
+    padding: 0.75rem 2rem;
+    border-radius: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-professional:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(44, 82, 130, 0.3);
+    color: var(--white);
+}
+
+.btn-outline-professional {
+    background: transparent;
+    border: 2px solid var(--primary-blue);
+    color: var(--primary-blue);
+    font-weight: 500;
+    padding: 0.75rem 2rem;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-professional:hover {
+    background: var(--primary-blue);
+    color: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(44, 82, 130, 0.2);
+}
+
+.btn-outline-professional.active {
+    background: var(--primary-blue);
+    color: var(--white);
+}
+
+.professional-badge {
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--white);
+}
+
+.status-completed { background: var(--success); }
+.status-pending { background: var(--warning); }
+.status-cancelled { background: var(--danger); }
+
+.professional-timeline {
+    position: relative;
+    padding: 2rem 0;
+}
+
+.professional-timeline::before {
+    content: '';
+    position: absolute;
+    left: 30px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--primary-blue), var(--primary-light));
+}
+
+.timeline-item-professional {
+    position: relative;
+    margin-bottom: 2rem;
+    padding-left: 80px;
+    opacity: 0;
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.timeline-item-professional:nth-child(odd) {
+    animation-delay: 0.1s;
+}
+
+.timeline-item-professional:nth-child(even) {
+    animation-delay: 0.2s;
+}
+
+.timeline-marker-professional {
+    position: absolute;
+    left: 18px;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    background: var(--white);
+    border: 3px solid var(--primary-blue);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.timeline-marker-professional i {
+    font-size: 10px;
+    color: var(--primary-blue);
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.animate-slideInLeft {
+    animation: slideInLeft 0.6s ease forwards;
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .timeline-item-professional {
+        padding-left: 60px;
+    }
+    
+    .professional-timeline::before {
+        left: 20px;
+    }
+    
+    .timeline-marker-professional {
+        left: 8px;
+    }
+}
+</style>
+
+<div class="professional-header">
+    <h1><i class="fas fa-history me-3"></i>Medical History</h1>
+    <p>Professional view of your healthcare journey and medical appointments</p>
+</div>
+
+<!-- Professional Navigation Controls -->
+<div class="row mt-4 animate-slideInLeft">
+    <div class="col-md-8">
+        <div class="btn-group" role="group">
+            <button class="btn btn-outline-professional active" onclick="showAll()">All Records</button>
+            <button class="btn btn-outline-professional" onclick="filterByYear('2024')">2024</button>
+            <button class="btn btn-outline-professional" onclick="filterByYear('2023')">2023</button>
+            <button class="btn btn-outline-professional" onclick="filterByYear('2022')">2022</button>
+        </div>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-professional">
+            <i class="fas fa-arrow-left me-2"></i>Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Professional Chart -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="professional-card animate-fadeInUp">
+            <div class="card-header bg-transparent border-bottom-0 p-4">
+                <h3 class="mb-1"><i class="fas fa-chart-line me-2 text-primary"></i>Health Visits Timeline</h3>
+                <p class="text-muted mb-0">Visual representation of your medical appointments over time</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="chart-container" style="position: relative; height: 350px;">
+                    <canvas id="professionalChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Professional Statistics -->
+<div class="row mt-4">
+    <div class="col-md-3 mb-3">
+        <div class="professional-card text-center animate-fadeInUp">
+            <div class="card-body p-4">
+                <div class="h2 text-primary mb-2">{{ appointments|length }}</div>
+                <div class="text-muted">Total Appointments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="professional-card text-center animate-fadeInUp">
+            <div class="card-body p-4">
+                <div class="h2 text-success mb-2">{{ appointments|selectattr('status', 'equalto', 'completed')|list|length }}</div>
+                <div class="text-muted">Completed</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="professional-card text-center animate-fadeInUp">
+            <div class="card-body p-4">
+                <div class="h2 text-info mb-2">{{ appointments|map(attribute='doctor_name')|unique|list|length }}</div>
+                <div class="text-muted">Healthcare Providers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="professional-card text-center animate-fadeInUp">
+            <div class="card-body p-4">
+                <div class="h2 text-warning mb-2">
+                    {% if appointments %}{{ appointments[0].appointment_date[:4] }}{% else %}-{% endif %}
+                </div>
+                <div class="text-muted">Latest Visit</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Professional Timeline (Medications/Instructions Removed) -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="professional-card">
+            <div class="card-header bg-transparent border-bottom p-4">
+                <h3 class="mb-1"><i class="fas fa-clipboard-list me-2 text-primary"></i>Medical Records</h3>
+                <p class="text-muted mb-0">Chronological overview of your healthcare appointments and treatments</p>
+            </div>
+            <div class="card-body p-4">
+                {% if appointments %}
+                    <div class="professional-timeline">
+                        {% for appointment in appointments %}
+                        {% set date_str = appointment.appointment_date %}
+                        {% set year = date_str[:4] %}
+                        {% set month_num = date_str[5:7]|int %}
+                        {% set day = date_str[8:10] %}
+                        {% set month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] %}
+                        
+                        <div class="timeline-item-professional" data-year="{{ year }}">
+                            <div class="timeline-marker-professional">
+                                <i class="fas fa-{{ 'check' if appointment.status == 'completed' else 'clock' if appointment.status == 'pending' else 'calendar' }}"></i>
+                            </div>
+                            
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body p-4">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-2 text-center">
+                                            <div class="fw-bold text-primary">{{ month_names[month_num - 1] }}</div>
+                                            <div class="h4 mb-0">{{ day }}</div>
+                                            <div class="small text-muted">{{ year }}</div>
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <h5 class="mb-2">
+                                                <i class="fas fa-stethoscope text-primary me-2"></i>
+                                                {{ appointment.diagnosis }}
+                                            </h5>
+                                            <p class="text-muted mb-2">{{ appointment.reason }}</p>
+                                            <div class="small">
+                                                <strong>Provider:</strong> Dr. {{ appointment.doctor_name }} ({{ appointment.specialization }})<br>
+                                                <strong>Facility:</strong> {{ appointment.hospital_name }}<br>
+                                                <strong>Time:</strong> {{ appointment.appointment_time }}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-2 text-center">
+                                            <span class="professional-badge status-{{ appointment.status }}">
+                                                {{ appointment.status.title() }}
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="col-md-2 text-end">
+                                            {% if appointment.status == 'completed' %}
+                                                <a href="{{ url_for('view_appointment_report', appointment_id=appointment.id) }}" 
+                                                   class="btn btn-outline-professional btn-sm">
+                                                    <i class="fas fa-file-medical me-1"></i>Report
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- REMOVED: Medications and Instructions Section -->
+                                    <!-- This section has been completely removed for cleaner timeline view -->
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard-list fa-4x text-muted mb-4"></i>
+                        <h4 class="text-muted">No Medical Records</h4>
+                        <p class="text-muted mb-4">Your healthcare appointments and medical history will be displayed here.</p>
+                        <a href="{{ url_for('book_appointment') }}" class="btn btn-professional">
+                            <i class="fas fa-calendar-plus me-2"></i>Schedule Appointment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Professional Chart Implementation
+const appointments = {{ appointments|tojson }};
+
+function initProfessionalChart() {
+    const canvas = document.getElementById('professionalChart');
+    if (!canvas || !appointments || appointments.length === 0) {
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.font = "16px Inter";
+            ctx.fillStyle = "#718096";
+            ctx.textAlign = "center";
+            ctx.fillText("No appointment data available", canvas.width/2, canvas.height/2);
+        }
+        return;
+    }
+    
+    // Process data for bar chart visualization
+    const visitsByMonth = {};
+    
+    appointments.forEach(apt => {
+        const date = new Date(apt.appointment_date);
+        const monthYear = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        const monthLabel = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+        
+        if (!visitsByMonth[monthYear]) {
+            visitsByMonth[monthYear] = { label: monthLabel, total: 0, completed: 0, pending: 0 };
+        }
+        
+        visitsByMonth[monthYear].total++;
+        if (apt.status === 'completed') {
+            visitsByMonth[monthYear].completed++;
+        } else {
+            visitsByMonth[monthYear].pending++;
+        }
+    });
+    
+    const sortedMonths = Object.keys(visitsByMonth).sort();
+    const labels = sortedMonths.map(key => visitsByMonth[key].label);
+    const totalData = sortedMonths.map(key => visitsByMonth[key].total);
+    
+    // Clear any existing chart
+    if (window.professionalChartInstance) {
+        window.professionalChartInstance.destroy();
+    }
+    
+    // Create new bar chart
+    window.professionalChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Medical Appointments',
+                data: totalData,
+                backgroundColor: 'rgba(44, 82, 130, 0.8)',
+                borderColor: 'rgba(44, 82, 130, 1)',
+                borderWidth: 2,
+                borderRadius: 6,
+                borderSkipped: false,
+                hoverBackgroundColor: 'rgba(44, 82, 130, 0.9)',
+                hoverBorderColor: 'rgba(44, 82, 130, 1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: {
+                        font: { size: 14, weight: '500' },
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                },
+                title: {
+                    display: true,
+                    text: 'Patient Health History Timeline',
+                    font: { size: 18, weight: 'bold' },
+                    padding: 20,
+                    color: '#2d3748'
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    borderColor: '#2c5282',
+                    borderWidth: 1,
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.dataset.label}: ${context.parsed.y} visit${context.parsed.y !== 1 ? 's' : ''}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Time Period',
+                        font: { size: 14, weight: '600' },
+                        color: '#4a5568'
+                    },
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#4a5568',
+                        font: { size: 12 }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Number of Appointments',
+                        font: { size: 14, weight: '600' },
+                        color: '#4a5568'
+                    },
+                    ticks: {
+                        stepSize: 1,
+                        color: '#4a5568',
+                        font: { size: 12 }
+                    },
+                    grid: {
+                        color: 'rgba(0,0,0,0.1)',
+                        drawBorder: false
+                    }
+                }
+            },
+            animation: {
+                duration: 1200,
+                easing: 'easeInOutQuart'
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            }
+        }
+    });
+}
+
+// Professional filter functions
+function showAll() {
+    document.querySelectorAll('.timeline-item-professional').forEach(item => {
+        item.style.display = 'block';
+    });
+    updateActiveButton(event.target);
+}
+
+function filterByYear(year) {
+    document.querySelectorAll('.timeline-item-professional').forEach(item => {
+        item.style.display = item.dataset.year === year ? 'block' : 'none';
+    });
+    updateActiveButton(event.target);
+}
+
+function updateActiveButton(activeBtn) {
+    document.querySelectorAll('.btn-group .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    activeBtn.classList.add('active');
+}
+
+// Initialize professional chart
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(initProfessionalChart, 400);
+});
+</script>
+{% endblock %}

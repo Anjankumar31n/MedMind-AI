@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-stethoscope"></i> Complete Appointment & Generate Report</h4>
+            </div>
+            <div class="card-body">
+                <!-- Patient Information -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <h5 class="text-primary"><i class="fas fa-user"></i> Patient Information</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Name:</strong> {{ appointment.patient_name }}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Age:</strong> {{ appointment.age }} years
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Gender:</strong> {{ appointment.gender }}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Phone:</strong> {{ appointment.patient_phone }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <strong>Appointment Date:</strong> {{ appointment.appointment_date }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Appointment Time:</strong> {{ appointment.appointment_time }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-12">
+                                <strong>Reason for Visit:</strong> {{ appointment.reason }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Medical Report Form -->
+                <form method="POST">
+                    <h5 class="text-success"><i class="fas fa-file-medical"></i> Medical Report</h5>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">
+                            <i class="fas fa-notes-medical"></i> Consultation Notes:
+                        </label>
+                        <textarea class="form-control" id="notes" name="notes" rows="4" 
+                                  placeholder="Enter detailed notes about the consultation, symptoms observed, patient's complaints, etc." required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="diagnosis" class="form-label">
+                            <i class="fas fa-diagnoses"></i> Diagnosis:
+                        </label>
+                        <textarea class="form-control" id="diagnosis" name="diagnosis" rows="3" 
+                                  placeholder="Enter the medical diagnosis based on examination and symptoms" required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="treatment" class="form-label">
+                            <i class="fas fa-procedures"></i> Treatment Plan:
+                        </label>
+                        <textarea class="form-control" id="treatment" name="treatment" rows="3" 
+                                  placeholder="Enter the recommended treatment plan, procedures, lifestyle changes, etc." required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="prescription" class="form-label">
+                            <i class="fas fa-prescription-bottle-alt"></i> Prescription:
+                        </label>
+                        <textarea class="form-control" id="prescription" name="prescription" rows="4" 
+                                  placeholder="Enter medications with dosage, frequency, and duration. Example:&#10;1. Paracetamol 500mg - 1 tablet twice daily for 3 days&#10;2. Cough syrup - 10ml three times daily for 5 days"></textarea>
+                        <div class="form-text">Enter each medication on a new line with dosage and instructions</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="next_visit" class="form-label">
+                            <i class="fas fa-calendar-plus"></i> Next Visit Date (Optional):
+                        </label>
+                        <input type="date" class="form-control" id="next_visit" name="next_visit" 
+                               min="{{ (appointment.appointment_date + timedelta(days=1)).strftime('%Y-%m-%d') if appointment.appointment_date else '' }}">
+                        <div class="form-text">Leave blank if no follow-up is required</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check-circle"></i> Complete Appointment & Generate Report
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set minimum date for next visit to tomorrow
+document.getElementById('next_visit').min = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+</script>
+{% endblock %}

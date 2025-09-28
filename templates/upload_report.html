@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Report{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-file-upload"></i> Upload Medical Report</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Select Report File:</label>
+                        <input type="file" class="form-control" id="file" name="file" 
+                               accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+                        <div class="form-text">
+                            Accepted formats: PDF, JPG, PNG, DOC, DOCX (Max size: 10MB)
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-upload"></i> Upload Report
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

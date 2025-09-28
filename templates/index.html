@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+
+{% block title %}MedCare - Professional Healthcare Management{% endblock %}
+
+{% block content %}
+<style>
+/* Additional styles for landing page */
+.hero-section {
+    background: linear-gradient(135deg, var(--white) 0%, var(--gray-50) 100%);
+    padding: 4rem 0;
+    margin: -2rem -1rem 0 -1rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 0 2rem;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--gray-600);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.hero-description {
+    font-size: 1.1rem;
+    color: var(--gray-700);
+    margin-bottom: 3rem;
+    line-height: 1.8;
+}
+
+.hero-buttons {
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.hero-buttons .btn {
+    padding: 1rem 2.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    min-width: 180px;
+}
+
+.feature-section {
+    padding: 4rem 0;
+}
+
+.feature-card {
+    background-color: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    text-align: center;
+    height: 100%;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--gray-300);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    background-color: var(--gray-100);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    color: var(--gray-700);
+    font-size: 2rem;
+}
+
+.feature-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 1rem;
+}
+
+.feature-description {
+    color: var(--gray-600);
+    line-height: 1.6;
+    font-size: 1rem;
+}
+
+.stats-section {
+    background-color: var(--gray-100);
+    padding: 3rem 0;
+    margin: 0 -1rem;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 1rem;
+}
+
+.stat-number {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: var(--gray-600);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.cta-section {
+    background-color: var(--gray-900);
+    color: var(--white);
+    padding: 4rem 0;
+    margin: 0 -1rem;
+    text-align: center;
+}
+
+.cta-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.cta-description {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+.cta-button {
+    background-color: var(--white);
+    color: var(--gray-900);
+    border: none;
+    padding: 1rem 3rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    transition: all 0.3s ease;
+}
+
+.cta-button:hover {
+    background-color: var(--gray-100);
+    color: var(--gray-900);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .hero-description {
+        font-size: 1rem;
+    }
+    
+    .hero-buttons {
+        flex-direction: column;
+    }
+    
+    .hero-buttons .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .cta-title {
+        font-size: 2rem;
+    }
+}
+</style>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title animate-fadeInUp">
+            <i class="fas fa-heartbeat me-3" style="color: var(--gray-700);"></i>
+            MedCare
+        </h1>
+        <p class="hero-subtitle animate-fadeInUp">Professional Healthcare Management System</p>
+        <p class="hero-description animate-fadeInUp">
+            Complete healthcare management solution for patients, doctors, and hospitals. 
+            Streamline appointments, manage medical records, and leverage AI-powered health insights 
+            in a secure, professional environment.
+        </p>
+        <div class="d-flex hero-buttons animate-fadeInUp">
+            <a href="{{ url_for('login') }}" class="btn btn-professional">
+                <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-outline-professional">
+                <i class="fas fa-user-plus me-2"></i>Register
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="feature-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-dark-professional mb-3">Professional Healthcare Solutions</h2>
+            <p class="lead text-muted-professional">Comprehensive tools designed for modern healthcare management</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card animate-fadeInUp">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3 class="feature-title">Appointment Management</h3>
+                    <p class="feature-description">
+                        Streamlined appointment booking, scheduling, and management system for patients and healthcare providers.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card animate-fadeInUp">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <h3 class="feature-title">Medical Records</h3>
+                    <p class="feature-description">
+                        Secure digital medical records management with easy access to patient history and treatment plans.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card animate-fadeInUp">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="feature-title">AI Health Insights</h3>
+                    <p class="feature-description">
+                        Advanced AI-powered health predictions and insights to support better healthcare decisions.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card animate-fadeInUp">
+                    <div class="feature-icon">
+                        <i class="fas fa-hospital"></i>
+                    </div>
+                    <h3 class="feature-title">Hospital Management</h3>
+                    <p class="feature-description">
+                        Comprehensive hospital administration tools for managing staff, patients, and resources efficiently.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card animate-fadeInUp">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Security & Privacy</h3>
+                    <p class="feature-description">
+                        HIPAA-compliant security measures ensuring patient data privacy and regulatory compliance.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card animate-fadeInUp">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="feature-title">Analytics & Reports</h3>
+                    <p class="feature-description">
+                        Comprehensive analytics and reporting tools for healthcare insights and performance tracking.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Section -->
+<section class="cta-section">
+    <div class="container">
+        <h2 class="cta-title animate-fadeInUp">Ready to Transform Healthcare Management?</h2>
+        <p class="cta-description animate-fadeInUp">
+            Join thousands of healthcare professionals who trust MedCare for their medical management needs.
+        </p>
+        <a href="{{ url_for('register') }}" class="cta-button animate-fadeInUp">
+            Get Started Today
+        </a>
+    </div>
+</section>
+
+<!-- User Type Selection (Optional) -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-6 fw-bold text-dark-professional mb-3">Choose Your Access Level</h2>
+            <p class="lead text-muted-professional">Select the appropriate portal for your role</p>
+        </div>
+        
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="professional-card text-center h-100 animate-fadeInUp">
+                    <div class="card-body-professional">
+                        <div class="feature-icon mx-auto mb-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h4 class="text-dark-professional mb-3">Patient Portal</h4>
+                        <p class="text-muted-professional mb-4">
+                            Book appointments, view medical records, and manage your healthcare journey.
+                        </p>
+                        <a href="{{ url_for('register') }}?type=patient" class="btn btn-outline-professional">
+                            Register as Patient
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+                      
+            <div class="col-md-4">
+                <div class="professional-card text-center h-100 animate-fadeInUp">
+                    <div class="card-body-professional">
+                        <div class="feature-icon mx-auto mb-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-hospital"></i>
+                        </div>
+                        <h4 class="text-dark-professional mb-3">Hospital Portal</h4>
+                        <p class="text-muted-professional mb-4">
+                            Comprehensive hospital management, staff coordination, and patient administration.
+                        </p>
+                        <a href="{{ url_for('register') }}?type=hospital" class="btn btn-outline-professional">
+                            Register as Hospital
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}AI Symptom Checker - MedCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg border-0 symptom-checker-card">
+        <div class="card-header bg-gradient-primary text-white border-0">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-stethoscope fa-2x me-3"></i>
+                <div>
+                    <h3 class="mb-0">AI Symptom Checker</h3>
+                    <p class="mb-0 text-white-50">Describe how you're feeling and get instant health insights</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-5">
+            <!-- Information Section -->
+            <div class="alert alert-info mb-4">
+                <h5><i class="fas fa-info-circle me-2"></i>How It Works</h5>
+                <ul class="mb-0">
+                    <li>Describe your symptoms in simple, natural language</li>
+                    <li>Get instant predictions for the most likely conditions</li>
+                    <li>Receive emergency advice and preventive measures</li>
+                    <li>Find available doctors in nearby hospitals</li>
+                </ul>
+            </div>
+
+            <!-- Symptom Input Form -->
+            <form method="POST">
+                <div class="mb-4">
+                    <label class="form-label h5 text-primary">Tell Us How You're Feeling</label>
+                    <textarea name="symptom_text" class="form-control custom-textarea" rows="6" 
+                            placeholder="Describe your symptoms in detail... (e.g., I've noticed that I'm always thirsty and going to the bathroom more than usual)"
+                            required minlength="10"></textarea>
+                    <div class="form-text">
+                        <i class="fas fa-info-circle me-1 text-primary"></i>
+                        Minimum 10 characters required for accurate analysis
+                    </div>
+                </div>
+
+                <div class="text-center mb-4">
+                    <button type="submit" class="btn btn-primary btn-lg px-5 me-3 analyze-btn">
+                        <i class="fas fa-search me-2"></i>Analyze Symptoms
+                    </button>
+                    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary btn-lg px-5">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </form>
+
+            <!-- Example Symptoms -->
+            <div class="card bg-light border-0">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0 text-primary">
+                        <i class="fas fa-lightbulb me-2"></i>Example Descriptions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="example-box p-3 rounded border example-clickable">
+                                <strong>Example 1:</strong><br>
+                                <small class="text-muted">"I've noticed that I'm always thirsty and going to the bathroom more than usual, even during the night."</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="example-box p-3 rounded border example-clickable">
+                                <strong>Example 2:</strong><br>
+                                <small class="text-muted">"I have been feeling very tired, getting dizzy when I stand up, and sometimes feel nauseous."</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="example-box p-3 rounded border example-clickable">
+                                <strong>Example 3:</strong><br>
+                                <small class="text-muted">"Persistent cough with mild fever and shortness of breath when climbing stairs."</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="example-box p-3 rounded border example-clickable">
+                                <strong>Example 4:</strong><br>
+                                <small class="text-muted">"Severe headache with nausea and sensitivity to light for the past 2 days."</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medical Disclaimer -->
+    <div class="alert alert-warning mt-4">
+        <h6><i class="fas fa-exclamation-triangle me-2"></i>Important Medical Disclaimer</h6>
+        <div class="row">
+            <div class="col-md-6">
+                <ul class="mb-0">
+                    <li>This AI analysis is for <strong>informational purposes only</strong></li>
+                    <li>Not a substitute for professional medical diagnosis</li>
+                    <li>Always consult healthcare professionals for proper treatment</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="mb-0">
+                    <li>In emergencies, call your local emergency services</li>
+                    <li>Predictions are based on symptom patterns, not medical examination</li>
+                    <li>Individual results may vary significantly</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

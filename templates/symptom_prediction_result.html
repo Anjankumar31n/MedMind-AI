@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Symptom Analysis Results - MedCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3><i class="fas fa-microscope me-2"></i>Your Symptom Analysis</h3>
+            <p class="mb-0">AI-powered health predictions based on your symptoms</p>
+        </div>
+        <div class="card-body">
+            <!-- Symptoms Analyzed -->
+            <div class="mb-4">
+                <h5>Your Symptoms</h5>
+                <div class="alert alert-primary">
+                    <strong>You described:</strong><br>
+                    "{{ symptom_text }}"
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Symptoms Detected:</h6>
+                        {% for symptom in symptoms_found %}
+                            <span class="badge bg-info me-2 mb-2">{{ symptom.title() }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small class="text-muted">Analysis Date: {{ current_date }}</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Predictions -->
+            <div class="mb-4">
+                <h5><i class="fas fa-bullseye me-2"></i>Most Likely Conditions</h5>
+                <p>Based on your symptoms, here are the top predictions with confidence levels</p>
+                
+                {% for prediction in predictions %}
+                    <div class="card mb-3 border-start border-4 
+                         {% if prediction.confidence >= 70 %}border-danger
+                         {% elif prediction.confidence >= 50 %}border-warning
+                         {% else %}border-success{% endif %}">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-4">
+                                    <h5 class="text-primary mb-1">{{ prediction.disease }}</h5>
+                                    <small class="text-muted">Condition {{ loop.index }}</small>
+                                </div>
+                                
+                                <div class="col-md-3 text-center">
+                                    <h3 class="{% if prediction.confidence >= 70 %}text-danger
+                                               {% elif prediction.confidence >= 50 %}text-warning
+                                               {% else %}text-success{% endif %}">
+                                        {{ prediction.confidence }}%
+                                    </h3>
+                                    <small>Confidence</small>
+                                </div>
+                                
+                                <div class="col-md-5">
+                                    <div class="alert alert-warning mb-0">
+                                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Emergency Advice:</h6>
+                                        <p class="mb-0 small">{{ prediction.emergency_advice }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Available Doctors -->
+            <div class="mb-4">
+                <h5><i class="fas fa-user-md me-2"></i>Available Doctors & Hospitals</h5>
+                <p>Find healthcare providers near you for consultation</p>
+                
+                {% for hospital_id, hospital in hospitals.items() %}
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-hospital me-2"></i>{{ hospital.name }}
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-2">
+                                <i class="fas fa-map-marker-alt me-2"></i>{{ hospital.address }}<br>
+                                <i class="fas fa-phone me-2"></i>{{ hospital.phone }}
+                            </p>
+                            
+                            <h6>Available Doctors:</h6>
+                            {% if hospital.doctors %}
+                                <div class="row">
+                                    {% for doctor in hospital.doctors %}
+                                        <div class="col-md-6 mb-2">
+                                            <div class="p-2 bg-light rounded">
+                                                <strong>{{ doctor.name }}</strong><br>
+                                                <small class="text-muted">{{ doctor.specialization }}</small>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No doctors currently listed</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Important Notice -->
+            <div class="alert alert-warning">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Important Disclaimer</h6>
+                <ul class="mb-0">
+                    <li>This is an AI-powered prediction tool for informational purposes only</li>
+                    <li>It is NOT a substitute for professional medical diagnosis</li>
+                    <li>Please consult with a healthcare professional for proper diagnosis and treatment</li>
+                    <li>In case of emergency, call your local emergency services immediately</li>
+                </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center">
+                <a href="{{ url_for('patient_dashboard') }}" class="btn btn-primary me-3">
+                    <i class="fas fa-home me-2"></i>Back to Dashboard
+                </a>
+                <a href="{{ url_for('book_appointment') }}" class="btn btn-success me-3">
+                    <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                </a>
+                <a href="{{ url_for('old_predictions') }}" class="btn btn-info">
+                    <i class="fas fa-history me-2"></i>View History
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

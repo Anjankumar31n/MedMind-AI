@@ -1,0 +1,48 @@
+<html>
+<head>
+    <title>Test Chart</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <canvas id="myChart" width="700" height="400"></canvas>
+    <script>
+        const data = [
+            {"event_date": "2023-01-15", "event_title": "Hypertension"},
+            {"event_date": "2023-02-10", "event_title": "Diabetes"},
+            {"event_date": "2023-02-15", "event_title": "Hypertension"},
+            {"event_date": "2022-11-05", "event_title": "Flu"},
+            {"event_date": "2022-12-25", "event_title": "Flu"}
+        ];
+
+        const yearMap = {};
+        data.forEach(event => {
+            const year = new Date(event.event_date).getFullYear();
+            const disease = event.event_title;
+            if (!yearMap[year]) yearMap[year] = {};
+            yearMap[year][disease] = (yearMap[year][disease] || 0) + 1;
+        });
+
+        const years = Object.keys(yearMap).sort();
+        const diseases = [...new Set(data.map(d => d.event_title))];
+        const colors = ['rgba(220, 53, 69, 0.8)', 'rgba(40, 167, 69, 0.8)', 'rgba(255, 193, 7, 0.8)'];
+
+        const datasets = diseases.map((disease, i) => ({
+            label: disease,
+            data: years.map(year => yearMap[year][disease] || 0),
+            backgroundColor: colors[i % colors.length]
+        }));
+
+        new Chart(document.getElementById('myChart'), {
+            type: 'bar',
+            data: { labels: years, datasets: datasets },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'Cases' } },
+                    x: { title: { display: true, text: 'Year' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

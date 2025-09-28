@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}My Medical Reports - MedCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3><i class="fas fa-file-medical me-3"></i>Your Medical Reports</h3>
+            <p class="mb-0">View and download all your medical reports from doctors</p>
+        </div>
+        <div class="card-body">
+            <!-- Navigation -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <a href="{{ url_for('request_report') }}" class="btn btn-primary me-3">
+                        <i class="fas fa-plus me-2"></i>Request New Report
+                    </a>
+                    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span class="text-muted">Total Reports: {{ reports|length }}</span>
+                </div>
+            </div>
+
+            <!-- Reports List -->
+            {% if reports %}
+                {% for report in reports %}
+                    <div class="card mb-4 border-start border-3 
+                         {% if report.file_path and report.file_path != '' %}border-success
+                         {% elif report.status == 'pending' %}border-warning
+                         {% else %}border-secondary{% endif %}">
+                        <div class="card-header bg-light">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="mb-1">{{ report.report_name }}</h5>
+                                    <small class="text-muted">
+                                        <i class="fas fa-user-md me-1"></i>Dr. {{ report.doctor_name }} ({{ report.specialization }})
+                                    </small><br>
+                                    <small class="text-muted">
+                                        <i class="fas fa-hospital me-1"></i>{{ report.hospital_name }}
+                                    </small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    {% if report.file_path and report.file_path != '' %}
+                                        <span class="badge bg-success fs-6 mb-2">
+                                            <i class="fas fa-check-circle me-1"></i>Available
+                                        </span>
+                                    {% elif report.status == 'pending' %}
+                                        <span class="badge bg-warning fs-6 mb-2">
+                                            <i class="fas fa-clock me-1"></i>Pending
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary fs-6 mb-2">
+                                            <i class="fas fa-hourglass-half me-1"></i>Processing
+                                        </span>
+                                    {% endif %}
+                                    <br>
+                                    <small class="text-muted">{{ report.created_at.strftime('%B %d, %Y') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <p class="mb-2">
+                                        <strong>Requested:</strong> {{ report.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                    </p>
+                                    {% if report.file_path and report.file_path != '' %}
+                                        <p class="mb-2 text-success">
+                                            <i class="fas fa-check-circle me-2"></i>
+                                            Report has been uploaded by the doctor and is ready for download.
+                                        </p>
+                                    {% elif report.status == 'pending' %}
+                                        <p class="mb-2 text-warning">
+                                            <i class="fas fa-clock me-2"></i>
+                                            Waiting for doctor to upload the report.
+                                        </p>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    {% if report.file_path and report.file_path != '' %}
+                                        <a href="{{ url_for('download_report', report_id=report.id) }}" 
+                                           class="btn btn-success btn-lg">
+                                            <i class="fas fa-download me-2"></i>Download Report
+                                        </a>
+                                    {% else %}
+                                        <button class="btn btn-outline-secondary btn-lg" disabled>
+                                            <i class="fas fa-hourglass-half me-2"></i>Not Available Yet
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-file-medical fa-4x text-muted mb-4"></i>
+                    <h4>No Medical Reports</h4>
+                    <p class="text-muted mb-4">You haven't requested any reports yet.</p>
+                    <a href="{{ url_for('request_report') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Request Your First Report
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Important Notice -->
+    {% if reports %}
+    <div class="alert alert-info mt-4">
+        <h6><i class="fas fa-info-circle me-2"></i>About Your Medical Reports</h6>
+        <ul class="mb-0">
+            <li>Reports are uploaded by doctors after your consultation or request</li>
+            <li>You can download completed reports multiple times</li>
+            <li>All reports are securely stored and only accessible to you</li>
+            <li>Contact the doctor directly if you have questions about a specific report</li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

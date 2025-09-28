@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+
+{% block title %}AI Symptom Analysis{% endblock %}
+
+{% block content %}
+<div class="professional-container">
+    <div class="professional-header animate-fadeInUp">
+        <h1><i class="fas fa-brain me-3"></i>AI Symptom Analysis & Predictions</h1>
+        <p>AI-powered analysis of your health symptoms with personalized recommendations</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-3 animate-slideInLeft">
+        <div class="col-md-12">
+            <a href="{{ url_for('symptom_checker') }}" class="btn-professional me-3">
+                <i class="fas fa-plus me-2"></i>New Symptom Check
+            </a>
+            <a href="{{ url_for('prediction_charts') }}" class="btn-outline-professional me-3">
+                <i class="fas fa-chart-bar me-2"></i>View Analytics
+            </a>
+            <a href="{{ url_for('old_predictions') }}" class="btn-outline-professional me-3">
+                <i class="fas fa-history me-2"></i>Prediction History
+            </a>
+            <a href="{{ url_for('patient_dashboard') }}" class="btn-outline-professional">
+                <i class="fas fa-arrow-left me-2"></i>Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Current Health Status Overview -->
+    <div class="row mt-4">
+        <div class="col-md-3 mb-3">
+            <div class="professional-card text-center animate-fadeInUp">
+                <div class="card-body p-4">
+                    <div class="h2 text-primary mb-2">{{ predictions|length }}</div>
+                    <div class="text-muted">Recent Analyses</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="professional-card text-center animate-fadeInUp">
+                <div class="card-body p-4">
+                    <div class="h2 text-success mb-2">
+                        {% if predictions %}
+                            {{ "%.0f"|format(predictions|map(attribute='confidence')|sum / predictions|length) }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">Avg Confidence</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="professional-card text-center animate-fadeInUp">
+                <div class="card-body p-4">
+                    <div class="h2 text-warning mb-2">
+                        {% if predictions %}
+                            {{ predictions|selectattr('confidence', 'ge', 70)|list|length }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">High Confidence</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="professional-card text-center animate-fadeInUp">
+                <div class="card-body p-4">
+                    <div class="h2 text-info mb-2">
+                        {% if predictions %}
+                            {{ predictions[0].created_at.strftime('%m/%d') }}
+                        {% else %}
+                            --
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">Latest Check</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Symptom Analyses -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="professional-card animate-fadeInUp">
+                <div class="professional-header">
+                    <h3><i class="fas fa-stethoscope me-2"></i>Recent Symptom Analyses</h3>
+                    <p>Your latest AI-powered health predictions based on symptom descriptions</p>
+                </div>
+                <div class="card-body p-4">
+                    {% if predictions %}
+                        {% for prediction in predictions[:5] %}
+                        <div class="prediction-card mb-4 p-4 border rounded-3" 
+                             style="border-left: 5px solid 
+                             {% if prediction.confidence >= 70 %}#dc3545
+                             {% elif prediction.confidence >= 50 %}#ffc107
+                             {% else %}#28a745{% endif %};">
+                            
+                            <div class="row align-items-center">
+                                <div class="col-md-2 text-center">
+                                    <div class="analysis-date">
+                                        <div class="fw-bold text-primary">{{ prediction.created_at.strftime('%b') }}</div>
+                                        <div class="h4 mb-0">{{ prediction.created_at.strftime('%d') }}</div>
+                                        <div class="small text-muted">{{ prediction.created_at.strftime('%Y') }}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <h5 class="mb-2">
+                                        <i class="fas fa-diagnoses text-primary me-2"></i>
+                                        {{ prediction.disease_name }}
+                                    </h5>
+                                    <div class="symptoms-preview mb-2">
+                                        {% if prediction.symptoms_detected %}
+                                            <small class="text-muted">
+                                                <strong>Symptoms:</strong> {{ prediction.symptoms_detected[:50] }}{% if prediction.symptoms_detected|length > 50 %}...{% endif %}
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>{{ prediction.created_at.strftime('%I:%M %p') }}
+                                    </small>
+                                </div>
+                                
+                                <div class="col-md-3 text-center">
+                                    <div class="confidence-display">
+                                        <div class="h3 mb-1 
+                                             {% if prediction.confidence >= 70 %}text-danger
+                                             {% elif prediction.confidence >= 50 %}text-warning
+                                             {% else %}text-success{% endif %}">
+                                            {{ prediction.confidence }}%
+                                        </div>
+                                        <div class="progress mb-2" style="height: 8px;">
+                                            <div class="progress-bar 
+                                                 {% if prediction.confidence >= 70 %}bg-danger
+                                                 {% elif prediction.confidence >= 50 %}bg-warning
+                                                 {% else %}bg-success{% endif %}" 
+                                                 style="width: {{ prediction.confidence }}%">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">Confidence Level</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <div class="prediction-status">
+                                        {% if prediction.confidence >= 70 %}
+                                            <span class="professional-badge status-danger mb-2">High Priority</span>
+                                            <div class="small text-danger">
+                                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                                Consult doctor immediately
+                                            </div>
+                                        {% elif prediction.confidence >= 50 %}
+                                            <span class="professional-badge status-warning mb-2">Monitor</span>
+                                            <div class="small text-warning">
+                                                <i class="fas fa-eye me-1"></i>
+                                                Consider medical consultation
+                                            </div>
+                                        {% else %}
+                                            <span class="professional-badge status-completed mb-2">Low Risk</span>
+                                            <div class="small text-success">
+                                                <i class="fas fa-check me-1"></i>
+                                                Monitor symptoms
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Risk Factors (if available) -->
+                            {% if prediction.risk_factors %}
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="risk-factors p-3 bg-light rounded">
+                                        <h6 class="mb-2"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Risk Factors:</h6>
+                                        <div class="row">
+                                            {% for risk in prediction.risk_factors.split(', ')[:3] %}
+                                                <div class="col-md-4">
+                                                    <small class="text-muted">• {{ risk }}</small>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        
+                        <!-- View All Link -->
+                        {% if predictions|length > 5 %}
+                        <div class="text-center">
+                            <a href="{{ url_for('old_predictions') }}" class="btn-outline-professional">
+                                <i class="fas fa-history me-2"></i>View All {{ predictions|length }} Predictions
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-stethoscope fa-4x text-muted mb-4"></i>
+                            <h4 class="text-muted">No Symptom Analyses Yet</h4>
+                            <p class="text-muted mb-4">Start your first AI-powered health analysis by describing your symptoms.</p>
+                            <a href="{{ url_for('symptom_checker') }}" class="btn-professional">
+                                <i class="fas fa-plus me-2"></i>Start Symptom Analysis
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="professional-card animate-fadeInUp">
+                <div class="professional-header">
+                    <h3><i class="fas fa-question-circle me-2"></i>How Our AI Symptom Analysis Works</h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="process-step">
+                                <div class="step-icon bg-primary text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-edit fa-2x"></i>
+                                </div>
+                                <h5>1. Describe Symptoms</h5>
+                                <p class="small text-muted">Tell us how you're feeling in your own words</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="process-step">
+                                <div class="step-icon bg-success text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-brain fa-2x"></i>
+                                </div>
+                                <h5>2. AI Analysis</h5>
+                                <p class="small text-muted">Our AI analyzes your symptoms against medical data</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="process-step">
+                                <div class="step-icon bg-warning text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-chart-line fa-2x"></i>
+                                </div>
+                                <h5>3. Get Predictions</h5>
+                                <p class="small text-muted">Receive top 2 most likely conditions with confidence levels</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="process-step">
+                                <div class="step-icon bg-info text-white rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-user-md fa-2x"></i>
+                                </div>
+                                <h5>4. Find Doctors</h5>
+                                <p class="small text-muted">Get recommendations and find available doctors</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medical Disclaimer -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-warning animate-fadeInUp">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>Important Medical Disclaimer</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="mb-0">
+                            <li>This AI analysis is for <strong>informational purposes only</strong></li>
+                            <li>Not a substitute for professional medical diagnosis</li>
+                            <li>Always consult healthcare professionals for proper treatment</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="mb-0">
+                            <li>In emergencies, call your local emergency services</li>
+                            <li>Predictions are based on symptom patterns, not medical examination</li>
+                            <li>Individual results may vary significantly</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.prediction-card {
+    transition: all 0.3s ease;
+    background: var(--white);
+}
+
+.prediction-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.analysis-date {
+    padding: 0.5rem;
+    background: var(--gray-100);
+    border-radius: 8px;
+}
+
+.confidence-display .progress {
+    max-width: 150px;
+    margin: 0 auto;
+}
+
+.process-step {
+    padding: 1rem;
+}
+
+.step-icon {
+    transition: all 0.3s ease;
+}
+
+.process-step:hover .step-icon {
+    transform: scale(1.1);
+}
+
+.risk-factors {
+    border-left: 4px solid var(--warning-color);
+}
+
+.symptoms-preview {
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .prediction-card .row > div {
+        margin-bottom: 1rem;
+    }
+    
+    .confidence-display {
+        text-align: center !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add fade-in animations when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate cards on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observe all prediction cards
+    document.querySelectorAll('.prediction-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Consultation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="fas fa-stethoscope"></i> Medical Consultation & Report Generation</h4>
+            </div>
+            <div class="card-body">
+                <!-- Patient & Appointment Information -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title text-primary"><i class="fas fa-user"></i> Patient Information</h6>
+                                <p><strong>Name:</strong> {{ appointment.patient_name }}</p>
+                                <p><strong>Age:</strong> {{ appointment.age }} years</p>
+                                <p><strong>Gender:</strong> {{ appointment.gender }}</p>
+                                <p><strong>Phone:</strong> {{ appointment.patient_phone }}</p>
+                                <p><strong>Email:</strong> {{ appointment.patient_email }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title text-success"><i class="fas fa-hospital"></i> Hospital Information</h6>
+                                <p><strong>Hospital:</strong> {{ appointment.hospital_name }}</p>
+                                <p><strong>Address:</strong> {{ appointment.hospital_address }}</p>
+                                <p><strong>Phone:</strong> {{ appointment.hospital_phone }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title text-info"><i class="fas fa-calendar"></i> Appointment Details</h6>
+                                <p><strong>Date:</strong> {{ appointment.appointment_date }}</p>
+                                <p><strong>Time:</strong> {{ appointment.appointment_time }}</p>
+                                <p><strong>Doctor:</strong> Dr. {{ appointment.doctor_name }}</p>
+                                <p><strong>Specialization:</strong> {{ appointment.specialization }}</p>
+                                <p><strong>Chief Complaint:</strong> {{ appointment.reason }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Medical Consultation Form -->
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5 class="text-primary mb-4"><i class="fas fa-file-medical"></i> Medical Consultation Details</h5>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="symptoms" class="form-label">
+                                    <i class="fas fa-thermometer-three-quarters"></i> <strong>Symptoms Observed:</strong>
+                                </label>
+                                <textarea class="form-control" id="symptoms" name="symptoms" rows="4" 
+                                          placeholder="List all symptoms observed during examination:&#10;• Fever (temperature if measured)&#10;• Headache&#10;• Nausea&#10;• Body pain&#10;• etc." required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="vital_signs" class="form-label">
+                                    <i class="fas fa-heartbeat"></i> <strong>Vital Signs:</strong>
+                                </label>
+                                <textarea class="form-control" id="vital_signs" name="vital_signs" rows="4" 
+                                          placeholder="Record vital signs:&#10;• Blood Pressure: ___/___mmHg&#10;• Heart Rate: ___bpm&#10;• Temperature: ___°F&#10;• Respiratory Rate: ___/min&#10;• Oxygen Saturation: ___%&#10;• Weight: ___kg" required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="diagnosis" class="form-label">
+                                    <i class="fas fa-diagnoses"></i> <strong>Medical Diagnosis:</strong>
+                                </label>
+                                <textarea class="form-control" id="diagnosis" name="diagnosis" rows="3" 
+                                          placeholder="Enter the medical diagnosis based on examination:&#10;• Primary diagnosis&#10;• Secondary diagnosis (if any)&#10;• ICD codes (if applicable)" required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="consultation_notes" class="form-label">
+                                    <i class="fas fa-notes-medical"></i> <strong>Detailed Consultation Notes:</strong>
+                                </label>
+                                <textarea class="form-control" id="consultation_notes" name="consultation_notes" rows="4" 
+                                          placeholder="Enter detailed consultation notes:&#10;• Patient's history&#10;• Physical examination findings&#10;• Any tests recommended&#10;• Patient's concerns addressed" required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="treatment_plan" class="form-label">
+                                    <i class="fas fa-procedures"></i> <strong>Treatment Plan:</strong>
+                                </label>
+                                <textarea class="form-control" id="treatment_plan" name="treatment_plan" rows="3" 
+                                          placeholder="Enter comprehensive treatment plan:&#10;• Immediate treatment steps&#10;• Lifestyle modifications&#10;• Dietary recommendations&#10;• Activity restrictions&#10;• Further tests/procedures needed" required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="medications" class="form-label">
+                                    <i class="fas fa-prescription-bottle-alt"></i> <strong>Medications Prescribed:</strong>
+                                </label>
+                                <textarea class="form-control" id="medications" name="medications" rows="4" 
+                                          placeholder="Enter detailed prescription:&#10;1. Medicine Name - Dosage - Frequency - Duration - Instructions&#10;   Example: Paracetamol 500mg - 1 tablet - Twice daily - 5 days - After meals&#10;2. Medicine Name - Dosage - Frequency - Duration - Instructions&#10;3. Continue for all prescribed medications..." required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="instructions" class="form-label">
+                                    <i class="fas fa-info-circle"></i> <strong>Patient Instructions & Advice:</strong>
+                                </label>
+                                <textarea class="form-control" id="instructions" name="instructions" rows="4" 
+                                          placeholder="Enter important instructions for patient:&#10;• When to take medications&#10;• What to avoid&#10;• Warning signs to watch for&#10;• When to return to hospital&#10;• Dietary instructions&#10;• Activity recommendations" required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="follow_up_date" class="form-label">
+                                    <i class="fas fa-calendar-plus"></i> <strong>Follow-up Appointment Date:</strong>
+                                </label>
+                                <input type="date" class="form-control" id="follow_up_date" name="follow_up_date">
+                                <div class="form-text">Leave blank if no follow-up is required</div>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle"></i> Important Note:</h6>
+                                <p class="mb-0">This consultation will mark the appointment as completed and generate a comprehensive medical report that can be downloaded by both you and the patient.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check-circle"></i> Complete Consultation & Generate Medical Report
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set minimum date for follow-up to tomorrow
+document.getElementById('follow_up_date').min = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-calendar-plus"></i> Book Appointment</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="hospital_id" class="form-label">Select Hospital:</label>
+                        <select class="form-control" id="hospital_id" name="hospital_id" required onchange="filterDoctors()">
+                            <option value="">Choose Hospital</option>
+                            {% for hospital in hospitals %}
+                                <option value="{{ hospital.id }}">{{ hospital.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="doctor_id" class="form-label">Select Doctor:</label>
+                        <select class="form-control" id="doctor_id" name="doctor_id" required>
+                            <option value="">Choose Doctor</option>
+                            {% for doctor in doctors %}
+                                <option value="{{ doctor.id }}" data-hospital="{{ doctor.hospital_id }}">
+                                    {{ doctor.name }} - {{ doctor.specialization }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="appointment_date" class="form-label">Appointment Date:</label>
+                        <input type="date" class="form-control" id="appointment_date" name="appointment_date" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="appointment_time" class="form-label">Appointment Time:</label>
+                        <input type="time" class="form-control" id="appointment_time" name="appointment_time" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason for Visit:</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-calendar-check"></i> Book Appointment
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterDoctors() {
+    const hospitalId = document.getElementById('hospital_id').value;
+    const doctorSelect = document.getElementById('doctor_id');
+    const doctorOptions = doctorSelect.getElementsByTagName('option');
+    
+    // Reset doctor selection
+    doctorSelect.value = '';
+    
+    // Show/hide doctors based on selected hospital
+    for (let i = 1; i < doctorOptions.length; i++) {
+        const option = doctorOptions[i];
+        if (option.getAttribute('data-hospital') === hospitalId) {
+            option.style.display = 'block';
+        } else {
+            option.style.display = 'none';
+        }
+    }
+}
+
+// Set minimum date to today
+document.getElementById('appointment_date').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

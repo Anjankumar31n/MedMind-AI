@@ -1,0 +1,1048 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - MedCare{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold"><i class="fas fa-user text-primary me-2"></i>Patient Dashboard</h2>
+            <p class="lead">Welcome, {{ session.user_name }}!</p>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="fas fa-cog"></i> Quick Actions
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{{ url_for('patient_health_timeline') }}"><i class="fas fa-history me-2"></i>Health Timeline</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('prediction_charts') }}"><i class="fas fa-chart-bar me-2"></i>Analytics</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('old_predictions') }}"><i class="fas fa-brain me-2"></i>Prediction History</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('patient_reports') }}"><i class="fas fa-file-download me-2"></i>View All Reports</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#"><i class="fas fa-user-edit me-2"></i>Edit Profile</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- AI Symptom Checker with Voice Input -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 symptom-checker-card">
+                <div class="card-header bg-gradient-primary text-white border-0">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-stethoscope fa-2x me-3"></i>
+                        <div>
+                            <h5 class="mb-0">AI Symptom Checker with Voice Input</h5>
+                            <small class="text-white-50">Type or speak your symptoms to get instant health insights</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('symptom_checker') }}" id="symptomForm">
+                        <div class="row align-items-center">
+                            <div class="col-lg-8">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold text-dark">How are you feeling today?</label>
+                                    <div class="textarea-wrapper position-relative">
+                                        <textarea name="symptom_text" class="form-control custom-textarea" rows="4" 
+                                                placeholder="Describe your symptoms in detail... or click the microphone to speak"
+                                                required minlength="10"></textarea>
+                                        
+                                        <!-- Voice Input Button -->
+                                        <button type="button" class="btn btn-outline-primary voice-btn position-absolute" id="voiceBtn">
+                                            <i class="fas fa-microphone" id="micIcon"></i>
+                                            <span class="voice-status ms-1">Speak</span>
+                                        </button>
+                                        
+                                        <small class="char-counter position-absolute text-muted"></small>
+                                    </div>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1 text-primary"></i>
+                                        <span class="me-3">Include symptoms like: tired, headache, fever, cough, nausea, etc.</span>
+                                        <i class="fas fa-microphone me-1 text-success"></i>
+                                        <span class="text-success">Click microphone to speak your symptoms</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 d-flex flex-column align-items-center">
+                                <button type="submit" class="btn btn-primary btn-lg mb-3 analyze-btn">
+                                    <i class="fas fa-search me-2"></i>Analyze Symptoms
+                                </button>
+                                <a href="{{ url_for('old_predictions') }}" class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-history me-2"></i>View Prediction History
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Voice Input Status -->
+                    <div id="voiceIndicator" class="voice-indicator-container mt-2" style="display: none;">
+                        <div class="alert alert-info voice-indicator">
+                            <i class="fas fa-microphone-alt me-2"></i>
+                            <span id="voiceStatusText">Ready to listen...</span>
+                        </div>
+                    </div>
+
+                    <!-- Example Symptoms -->
+                    <div class="mt-4 p-3 bg-light rounded-3 example-section">
+                        <h6 class="mb-3 text-primary fw-bold">
+                            <i class="fas fa-lightbulb me-2"></i>Example descriptions (click to use):
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <div class="example-text p-2 rounded cursor-pointer" data-example="0">
+                                    <i class="fas fa-quote-left text-muted me-1"></i>
+                                    <small class="text-muted">
+                                        "I've noticed that I'm always thirsty and going to the bathroom more than usual, even during the night"
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <div class="example-text p-2 rounded cursor-pointer" data-example="1">
+                                    <i class="fas fa-quote-left text-muted me-1"></i>
+                                    <small class="text-muted">
+                                        "I have been feeling very tired, getting dizzy when I stand up, and sometimes feel nauseous"
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <div class="example-text p-2 rounded cursor-pointer" data-example="2">
+                                    <i class="fas fa-quote-left text-muted me-1"></i>
+                                    <small class="text-muted">
+                                        "Persistent cough with mild fever and shortness of breath when climbing stairs"
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <div class="example-text p-2 rounded cursor-pointer" data-example="3">
+                                    <i class="fas fa-quote-left text-muted me-1"></i>
+                                    <small class="text-muted">
+                                        "Severe headache with nausea and sensitivity to light for the past 2 days"
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Action Cards -->
+    <div class="row g-4 mb-5">
+        {% set actions = [
+            {'title': 'Book Appointment', 'icon': 'calendar-check', 'text': 'Schedule appointments with doctors', 'url': 'book_appointment', 'btn': 'primary'},
+            {'title': 'Request Report', 'icon': 'file-medical', 'text': 'Request medical reports from doctors', 'url': 'request_report', 'btn': 'success'},
+            {'title': 'View Reports', 'icon': 'file-download', 'text': 'Download your completed medical reports', 'url': 'patient_reports', 'btn': 'info'},
+            {'title': 'Medical History', 'icon': 'history', 'text': 'View your complete medical timeline', 'url': 'patient_health_timeline', 'btn': 'warning'}
+        ] %}
+        {% for action in actions %}
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100 text-center shadow-sm hover-card action-card">
+                <div class="card-body p-4">
+                    <div class="icon-container mb-3">
+                        <i class="fas fa-{{ action.icon }} fa-3x text-{{ action.btn }}"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">{{ action.title }}</h5>
+                    <p class="card-text text-muted">{{ action.text }}</p>
+                    <a href="{{ url_for(action.url) }}" class="btn btn-{{ action.btn }} btn-lg">
+                        <i class="fas fa-arrow-right me-2"></i>Go
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Health Dashboard Stats -->
+    <div class="card shadow-lg mb-5 stats-card">
+        <div class="card-header bg-gradient-primary text-white border-0 p-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1 fw-bold">
+                        <i class="fas fa-heartbeat me-2"></i>Health Overview Dashboard
+                    </h5>
+                    <small class="text-white-50">Your complete health statistics at a glance</small>
+                </div>
+                <small class="text-white-50">Last updated: Today</small>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div class="row text-center g-4">
+                <div class="col-md-3">
+                    <div class="stat-item p-3 rounded-3 bg-light">
+                        <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                        <h3 class="text-primary fw-bold mb-1">{{ appointments|length }}</h3>
+                        <p class="text-muted mb-0">Total Appointments</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item p-3 rounded-3 bg-light">
+                        <i class="fas fa-file-medical fa-2x text-success mb-2"></i>
+                        <h3 class="text-success fw-bold mb-1">{{ reports|selectattr('file_path')|list|length }}</h3>
+                        <p class="text-muted mb-0">Available Reports</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item p-3 rounded-3 bg-light">
+                        <i class="fas fa-brain fa-2x text-info mb-2"></i>
+                        <h3 class="text-info fw-bold mb-1">{{ predictions|length if predictions else 0 }}</h3>
+                        <p class="text-muted mb-0">AI Predictions</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    {% set completed = appointments|selectattr('status', 'equalto', 'completed')|list|length %}
+                    {% set total = appointments|length %}
+                    <div class="stat-item p-3 rounded-3 bg-light">
+                        <i class="fas fa-chart-line fa-2x text-warning mb-2"></i>
+                        <h3 class="text-warning fw-bold mb-1">{{ "%.0f"|format((completed / total) * 100) if total > 0 else 0 }}%</h3>
+                        <p class="text-muted mb-0">Health Progress</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg activities-card">
+                <div class="card-header bg-white border-bottom-0 p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-clock me-2 text-primary"></i>Recent Health Activities
+                        </h5>
+                        <a href="{{ url_for('patient_health_timeline') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-history me-1"></i> View Timeline
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    {% set recent_activities = appointments[:3]|list + reports[:2]|list %}
+                    {% if recent_activities %}
+                        <div class="row">
+                            {% for activity in recent_activities[:5] %}
+                            <div class="col-lg-6 mb-3">
+                                <div class="activity-item d-flex align-items-center p-3 rounded-3 bg-light">
+                                    <div class="me-3">
+                                        <div class="activity-icon bg-{{ 'primary' if activity.appointment_date else 'success' }} text-white rounded-circle">
+                                            <i class="fas fa-{{ 'calendar' if activity.appointment_date else 'file-medical' }}"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1 fw-bold">
+                                            {% if activity.appointment_date %}
+                                                Appointment with Dr. {{ activity.doctor_name }}
+                                            {% else %}
+                                                {{ activity.report_name }}
+                                                {% if activity.file_path and activity.file_path != '' %}
+                                                    <span class="badge bg-success ms-2">Ready</span>
+                                                {% elif activity.status == 'pending' %}
+                                                    <span class="badge bg-warning ms-2">Pending</span>
+                                                {% endif %}
+                                            {% endif %}
+                                        </h6>
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-calendar-alt me-1"></i>
+                                            {{ activity.appointment_date.strftime('%B %d, %Y') if activity.appointment_date else activity.created_at.strftime('%B %d, %Y') }}
+                                        </small>
+                                        {% if activity.appointment_date %}
+                                            <span class="badge bg-{{ 'success' if activity.status == 'completed' else 'warning' if activity.status == 'pending' else 'info' }} mt-1">
+                                                {{ activity.status.title() }}
+                                            </span>
+                                        {% elif activity.file_path and activity.file_path != '' %}
+                                            <a href="{{ url_for('download_report', report_id=activity.id) }}" class="btn btn-sm btn-success mt-1">
+                                                <i class="fas fa-download me-1"></i>Download
+                                            </a>
+                                        {% else %}
+                                            <span class="badge bg-warning mt-1">Awaiting Upload</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Quick Access to Reports -->
+                        {% set available_reports = reports|selectattr('file_path')|list %}
+                        {% if available_reports %}
+                        <div class="mt-4 p-3 bg-success bg-opacity-10 rounded-3">
+                            <h6 class="text-success mb-2">
+                                <i class="fas fa-check-circle me-2"></i>Reports Ready for Download
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for report in available_reports[:3] %}
+                                <a href="{{ url_for('download_report', report_id=report.id) }}" 
+                                   class="btn btn-sm btn-outline-success">
+                                    <i class="fas fa-download me-1"></i>{{ report.report_name[:20] }}{% if report.report_name|length > 20 %}...{% endif %}
+                                </a>
+                                {% endfor %}
+                                {% if available_reports|length > 3 %}
+                                <a href="{{ url_for('patient_reports') }}" class="btn btn-sm btn-success">
+                                    <i class="fas fa-plus me-1"></i>+{{ available_reports|length - 3 }} more
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">No recent activities</h5>
+                            <p class="text-muted mb-4">Start by booking an appointment or using the AI symptom checker above</p>
+                            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                                <a href="{{ url_for('book_appointment') }}" class="btn btn-primary">
+                                    <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                                </a>
+                                <a href="{{ url_for('request_report') }}" class="btn btn-success">
+                                    <i class="fas fa-file-medical me-2"></i>Request Report
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* Professional Color Scheme */
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.15);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Background */
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+}
+
+/* Primary Gradient */
+.bg-gradient-primary {
+    background: var(--primary-gradient) !important;
+}
+
+/* Card Enhancements */
+.card {
+    border: none;
+    border-radius: 20px;
+    transition: var(--transition);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+
+/* Symptom Checker Card */
+.symptom-checker-card {
+    border: 2px solid transparent;
+    background: linear-gradient(white, white) padding-box,
+                var(--primary-gradient) border-box;
+}
+
+.symptom-checker-card:hover {
+    transform: translateY(-3px);
+}
+
+/* Custom Textarea with Voice Button */
+.textarea-wrapper {
+    position: relative;
+}
+
+.custom-textarea {
+    border-radius: 15px;
+    border: 2px solid #e9ecef;
+    transition: var(--transition);
+    resize: vertical;
+    padding-right: 120px; /* Space for voice button and character counter */
+}
+
+.custom-textarea:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    transform: scale(1.01);
+}
+
+.custom-textarea.invalid {
+    border-color: #dc3545;
+    background-color: #fff5f5;
+}
+
+/* Voice Input Button */
+.voice-btn {
+    right: 100px;
+    bottom: 10px;
+    z-index: 10;
+    border-radius: 25px;
+    transition: var(--transition);
+    min-width: 80px;
+    font-size: 0.85rem;
+}
+
+.voice-btn:hover {
+    background-color: #007bff;
+    color: white;
+    transform: scale(1.05);
+}
+
+.voice-btn.listening {
+    background-color: #dc3545;
+    color: white;
+    border-color: #dc3545;
+    animation: pulse 1.5s infinite;
+}
+
+.voice-btn.processing {
+    background-color: #ffc107;
+    color: #000;
+    border-color: #ffc107;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+
+.voice-status {
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+/* Voice Indicator */
+.voice-indicator-container {
+    animation: slideInDown 0.3s ease-out;
+}
+
+.voice-indicator {
+    border-radius: 10px;
+    border: none;
+    font-size: 0.9rem;
+}
+
+/* Character Counter */
+.char-counter {
+    right: 10px;
+    bottom: 10px;
+    z-index: 10;
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 2px 6px;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+}
+
+/* Analyze Button */
+.analyze-btn {
+    background: var(--primary-gradient);
+    border: none;
+    border-radius: 15px;
+    padding: 12px 30px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: var(--transition);
+    box-shadow: var(--shadow-light);
+}
+
+.analyze-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: var(--shadow-hover);
+    background: var(--primary-gradient);
+}
+
+/* Example Section */
+.example-section {
+    border: 2px dashed #dee2e6;
+    background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+}
+
+.example-text {
+    transition: var(--transition);
+    border: 1px solid transparent;
+}
+
+.example-text:hover {
+    background: white !important;
+    border-color: #667eea;
+    cursor: pointer;
+    transform: translateX(5px);
+}
+
+.example-text.clicked {
+    background: #e3f2fd !important;
+    border-color: #2196f3;
+}
+
+/* Validation Error Alert */
+.validation-error {
+    animation: slideInDown 0.3s ease-out;
+    border-radius: 10px;
+}
+
+/* Action Cards */
+.action-card {
+    border-radius: 20px;
+    transition: var(--transition);
+    overflow: hidden;
+    position: relative;
+}
+
+.action-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary-gradient);
+    transform: scaleX(0);
+    transition: var(--transition);
+}
+
+.action-card:hover::before {
+    transform: scaleX(1);
+}
+
+.hover-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-hover);
+}
+
+.icon-container {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Stats Card */
+.stats-card {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.stat-item {
+    transition: var(--transition);
+    border: 1px solid transparent;
+}
+
+.stat-item:hover {
+    background: white !important;
+    border-color: #e9ecef;
+    transform: scale(1.05);
+    box-shadow: var(--shadow-light);
+}
+
+/* Activities Card */
+.activities-card {
+    border-radius: 20px;
+}
+
+.activity-item {
+    transition: var(--transition);
+    border: 1px solid transparent;
+}
+
+.activity-item:hover {
+    background: white !important;
+    border-color: #dee2e6;
+    transform: translateX(5px);
+    box-shadow: var(--shadow-light);
+}
+
+.activity-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Badge and Button Styling */
+.badge {
+    font-size: 0.75em;
+    padding: 0.375em 0.75em;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.bg-opacity-10 {
+    --bs-bg-opacity: 0.1;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 1rem;
+    }
+    
+    .card-body {
+        padding: 1.5rem !important;
+    }
+    
+    .analyze-btn {
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-item, .activity-item, .action-card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .custom-textarea {
+        padding-right: 15px;
+    }
+    
+    .voice-btn {
+        right: 10px;
+        bottom: 50px;
+        min-width: 60px;
+    }
+    
+    .voice-status {
+        display: none;
+    }
+    
+    .char-counter {
+        position: static;
+        display: block;
+        margin-top: 5px;
+        text-align: right;
+    }
+}
+
+@media (max-width: 576px) {
+    .symptom-checker-card .card-header {
+        text-align: center;
+    }
+    
+    .symptom-checker-card .card-header .d-flex {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .d-flex.gap-2.justify-content-center.flex-wrap .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+
+/* Loading Animation */
+.analyze-btn.loading {
+    pointer-events: none;
+    position: relative;
+    color: transparent;
+}
+
+.analyze-btn.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top: 2px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Utility Classes */
+.cursor-pointer { cursor: pointer; }
+.text-white-50 { color: rgba(255, 255, 255, 0.5) !important; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.querySelector('textarea[name="symptom_text"]');
+    const form = document.getElementById('symptomForm');
+    const analyzeBtn = document.querySelector('.analyze-btn');
+    const charCounter = document.querySelector('.char-counter');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const micIcon = document.getElementById('micIcon');
+    const voiceStatus = document.querySelector('.voice-status');
+    const voiceIndicator = document.getElementById('voiceIndicator');
+    const voiceStatusText = document.getElementById('voiceStatusText');
+    
+    // Example texts with enhanced diabetes symptoms
+    const examples = [
+        "I've noticed that I'm always thirsty and going to the bathroom more than usual, even during the night. My mouth feels dry all the time.",
+        "I am feeling so tired and dizzy, I can't walk much, frequently getting vomit and feeling weak",
+        "I have persistent cough with mild fever and shortness of breath when climbing stairs",
+        "Severe headache with nausea and sensitivity to light for the past 2 days"
+    ];
+    
+    // Voice Recognition Setup
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        
+        // Configuration
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-IN'; // Indian English
+        recognition.maxAlternatives = 1;
+        
+        let isListening = false;
+        let finalTranscript = '';
+        
+        // Voice button click handler
+        voiceBtn.addEventListener('click', function() {
+            if (!isListening) {
+                startListening();
+            } else {
+                stopListening();
+            }
+        });
+        
+        function startListening() {
+            try {
+                recognition.start();
+                isListening = true;
+                
+                // Update UI
+                voiceBtn.classList.add('listening');
+                micIcon.className = 'fas fa-stop';
+                voiceStatus.textContent = 'Stop';
+                
+                // Show listening indicator
+                showVoiceIndicator('🎤 Listening to your symptoms... Speak clearly', 'info');
+                
+            } catch (error) {
+                console.error('Speech recognition error:', error);
+                showVoiceIndicator('❌ Unable to start voice recognition. Please try again.', 'error');
+            }
+        }
+        
+        function stopListening() {
+            recognition.stop();
+            isListening = false;
+            
+            // Update UI
+            voiceBtn.classList.remove('listening');
+            voiceBtn.classList.add('processing');
+            micIcon.className = 'fas fa-cog fa-spin';
+            voiceStatus.textContent = 'Wait...';
+        }
+        
+        // Speech recognition event handlers
+        recognition.onresult = function(event) {
+            let interimTranscript = '';
+            finalTranscript = '';
+            
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript;
+                } else {
+                    interimTranscript += transcript;
+                }
+            }
+            
+            // Update textarea with current transcription
+            const currentValue = textarea.value;
+            const newText = currentValue + ' ' + finalTranscript + interimTranscript;
+            textarea.value = newText.trim();
+            
+            // Update character counter
+            updateCharCounter();
+            
+            // Show interim results
+            if (interimTranscript) {
+                showVoiceIndicator(`🔄 Hearing: "${interimTranscript.trim()}"`, 'info');
+            }
+        };
+        
+        recognition.onend = function() {
+            isListening = false;
+            
+            // Reset UI
+            voiceBtn.classList.remove('listening', 'processing');
+            micIcon.className = 'fas fa-microphone';
+            voiceStatus.textContent = 'Speak';
+            
+            if (finalTranscript.trim()) {
+                showVoiceIndicator('✅ Voice input completed successfully!', 'success');
+                
+                // Auto-focus textarea for editing
+                textarea.focus();
+                textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+            } else {
+                showVoiceIndicator('🔇 No speech detected. Please try again.', 'warning');
+            }
+        };
+        
+        recognition.onerror = function(event) {
+            console.error('Speech recognition error:', event.error);
+            
+            let errorMessage = '❌ Voice recognition error: ';
+            switch (event.error) {
+                case 'no-speech':
+                    errorMessage += 'No speech detected. Please speak louder and try again.';
+                    break;
+                case 'audio-capture':
+                    errorMessage += 'Microphone not available. Please check your microphone.';
+                    break;
+                case 'not-allowed':
+                    errorMessage += 'Microphone access denied. Please allow microphone permissions and refresh the page.';
+                    break;
+                case 'network':
+                    errorMessage += 'Network error. Please check your internet connection.';
+                    break;
+                case 'service-not-allowed':
+                    errorMessage += 'Speech recognition service not available. Please try typing your symptoms.';
+                    break;
+                default:
+                    errorMessage += 'Please try again or type your symptoms manually.';
+            }
+            
+            showVoiceIndicator(errorMessage, 'error');
+            
+            // Reset UI
+            isListening = false;
+            voiceBtn.classList.remove('listening', 'processing');
+            micIcon.className = 'fas fa-microphone';
+            voiceStatus.textContent = 'Speak';
+        };
+        
+    } else {
+        // Browser doesn't support speech recognition
+        voiceBtn.style.display = 'none';
+        console.log('Speech recognition not supported in this browser');
+        
+        // Show fallback message
+        const fallbackMsg = document.createElement('small');
+        fallbackMsg.className = 'text-muted';
+        fallbackMsg.innerHTML = '<i class="fas fa-info-circle me-1"></i>Voice input not supported in this browser';
+        textarea.parentNode.appendChild(fallbackMsg);
+    }
+    
+    // Voice indicator function
+    function showVoiceIndicator(message, type) {
+        voiceIndicator.style.display = 'block';
+        const indicator = voiceIndicator.querySelector('.voice-indicator');
+        
+        // Update alert type
+        indicator.className = `alert voice-indicator alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info'}`;
+        
+        // Update icon and message
+        const icons = {
+            'info': 'fas fa-microphone-alt',
+            'success': 'fas fa-check-circle',
+            'warning': 'fas fa-exclamation-triangle',
+            'error': 'fas fa-times-circle'
+        };
+        
+        indicator.innerHTML = `<i class="${icons[type] || 'fas fa-info-circle'} me-2"></i><span>${message}</span>`;
+        
+        // Auto-hide after 5 seconds for non-error messages
+        if (type !== 'error') {
+            setTimeout(() => {
+                voiceIndicator.style.display = 'none';
+            }, 5000);
+        }
+    }
+    
+    // Character counter functionality
+    function updateCharCounter() {
+        const count = textarea.value.length;
+        const isValid = count >= 10;
+        
+        charCounter.innerHTML = isValid 
+            ? `<span class="text-success"><i class="fas fa-check-circle me-1"></i>${count}</span>`
+            : `<span class="text-danger">${count}/10</span>`;
+    }
+    
+    // Enhanced symptom validation
+    function validateSymptoms(text) {
+        const commonSymptoms = [
+            // Physical symptoms
+            'tired', 'fatigue', 'exhausted', 'weak', 'weakness', 'pain', 'ache', 'hurt', 'sore',
+            // Specific symptoms
+            'fever', 'hot', 'temperature', 'cough', 'coughing', 'dizzy', 'dizziness', 'nausea', 'nauseous', 
+            'vomit', 'vomiting', 'headache', 'migraine', 'sick',
+            // Breathing/chest
+            'shortness of breath', 'breathless', 'chest pain', 'chest hurt', 'wheezing',
+            // Digestive
+            'stomach pain', 'belly pain', 'abdominal pain', 'diarrhea', 'constipation', 'bloating',
+            // Diabetes symptoms
+            'thirsty', 'thirst', 'dry mouth', 'urinating', 'bathroom', 'peeing', 'weight loss', 'losing weight',
+            // Other common
+            'rash', 'itching', 'burning', 'swelling', 'joint pain', 'back pain', 'anxiety', 'worried',
+            'confused', 'memory', 'vision', 'blurry', 'hearing', 'bleeding', 'bruising', 'sleep'
+        ];
+        
+        const textLower = text.toLowerCase();
+        return commonSymptoms.some(symptom => textLower.includes(symptom));
+    }
+    
+    // Form validation with enhanced error handling
+    function showValidationError(message) {
+        // Remove existing errors
+        const existingError = document.querySelector('.validation-error');
+        if (existingError) existingError.remove();
+        
+        // Create error alert
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'alert alert-danger validation-error mt-2';
+        errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}`;
+        
+        // Insert after form
+        form.insertAdjacentElement('afterend', errorDiv);
+        
+        // Style textarea as invalid
+        textarea.classList.add('invalid');
+        textarea.focus();
+        
+        // Auto-remove error after 6 seconds
+        setTimeout(() => {
+            if (errorDiv.parentNode) {
+                errorDiv.style.opacity = '0';
+                setTimeout(() => {
+                    errorDiv.remove();
+                    textarea.classList.remove('invalid');
+                }, 300);
+            }
+        }, 6000);
+    }
+    
+    // Form submission handler
+    form.addEventListener('submit', function(e) {
+        const text = textarea.value.trim();
+        
+        // Length validation
+        if (text.length < 10) {
+            e.preventDefault();
+            showValidationError('Please provide more details about your symptoms (minimum 10 characters) or use the voice input feature.');
+            return;
+        }
+        
+        // Symptom keyword validation
+        if (!validateSymptoms(text)) {
+            e.preventDefault();
+            showValidationError('Please include specific symptoms like: tired, headache, fever, cough, nausea, chest pain, dizzy, stomach pain, thirsty, etc. You can also use voice input to describe your symptoms naturally.');
+            return;
+        }
+        
+        // Success: Add loading state
+        analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing Symptoms...';
+        analyzeBtn.disabled = true;
+        analyzeBtn.classList.add('loading');
+    });
+    
+    // Example click functionality
+    const exampleElements = document.querySelectorAll('.example-text');
+    exampleElements.forEach((element, index) => {
+        element.addEventListener('click', function() {
+            const exampleIndex = parseInt(element.getAttribute('data-example'));
+            textarea.value = examples[exampleIndex];
+            textarea.focus();
+            updateCharCounter();
+            
+            // Visual feedback
+            element.classList.add('clicked');
+            setTimeout(() => {
+                element.classList.remove('clicked');
+            }, 1000);
+        });
+    });
+    
+    // Real-time character counter
+    textarea.addEventListener('input', function() {
+        updateCharCounter();
+        // Remove invalid styling when user starts typing
+        if (textarea.classList.contains('invalid')) {
+            textarea.classList.remove('invalid');
+        }
+    });
+    
+    // Auto-clear flash messages after 10 seconds
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(alert => {
+            alert.style.opacity = '0';
+            setTimeout(() => alert.remove(), 300);
+        });
+    }, 10000);
+    
+    // Initialize character counter
+    updateCharCounter();
+    
+    // Smooth scrolling for internal links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Entrance animations
+    const cards = document.querySelectorAll('.card');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    });
+    
+    cards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}

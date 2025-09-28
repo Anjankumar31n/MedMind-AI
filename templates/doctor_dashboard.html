@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10">
+        <h2><i class="fas fa-user-md"></i> Doctor Dashboard</h2>
+        <p class="lead">Welcome, Dr. {{ session.user_name }}!</p>
+    </div>
+    <div class="col-md-2 text-end">
+        <a href="{{ url_for('doctor_profile') }}" class="btn btn-outline-primary">
+            <i class="fas fa-user-edit"></i> Edit Profile
+        </a>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar-alt fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Total Appointments</h5>
+                <span class="btn btn-primary">{{ appointments|length }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-file-medical fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Completed Reports</h5>
+                <span class="btn btn-success">{{ appointments|selectattr('status', 'equalto', 'completed')|list|length }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-info mb-3"></i>
+                <h5 class="card-title">My Patients</h5>
+                <span class="btn btn-info">{{ patients|length }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointment Management -->
+<div class="row mt-5">
+    <div class="col-md-12">
+        <h4><i class="fas fa-calendar-alt"></i> Appointment Management</h4>
+        {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Phone</th>
+                            <th>Date & Time</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td><strong>{{ appointment.patient_name }}</strong></td>
+                            <td>{{ appointment.patient_phone }}</td>
+                            <td>
+                                <strong>{{ appointment.appointment_date }}</strong><br>
+                                <small class="text-muted">{{ appointment.appointment_time }}</small>
+                            </td>
+                            <td>{{ appointment.reason }}</td>
+                            <td>
+                                {% if appointment.status == 'pending' %}
+                                    <span class="badge bg-warning fs-6">
+                                        <i class="fas fa-clock"></i> Pending Approval
+                                    </span>
+                                {% elif appointment.status == 'approved' %}
+                                    <span class="badge bg-success fs-6">
+                                        <i class="fas fa-check"></i> Approved - Ready for Consultation
+                                    </span>
+                                {% elif appointment.status == 'completed' %}
+                                    <span class="badge bg-primary fs-6">
+                                        <i class="fas fa-file-medical"></i> Consultation Complete
+                                    </span>
+                                {% elif appointment.status == 'rejected' %}
+                                    <span class="badge bg-danger fs-6">
+                                        <i class="fas fa-times"></i> Rejected
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if appointment.status == 'pending' %}
+                                    <!-- Pending appointments - Show approve/reject buttons -->
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('update_appointment', appointment_id=appointment.id, status='approved') }}" 
+                                           class="btn btn-sm btn-success">
+                                            <i class="fas fa-check"></i> Approve
+                                        </a>
+                                        <a href="{{ url_for('update_appointment', appointment_id=appointment.id, status='rejected') }}" 
+                                           class="btn btn-sm btn-danger"
+                                           onclick="return confirm('Are you sure you want to reject this appointment?')">
+                                            <i class="fas fa-times"></i> Reject
+                                        </a>
+                                    </div>
+                                
+                                {% elif appointment.status == 'approved' %}
+                                    <!-- Approved appointments - Show consultation button -->
+                                    <a href="{{ url_for('add_consultation', appointment_id=appointment.id) }}" 
+                                       class="btn btn-primary">
+                                        <i class="fas fa-stethoscope"></i> Add Medical Consultation
+                                    </a>
+                                
+                                {% elif appointment.status == 'completed' %}
+                                    <!-- Completed appointments - Show view report button -->
+                                <a href="{{ url_for('view_appointment_report', appointment_id=appointment.id) }}" 
+                                class="btn btn-info">
+                                <i class="fas fa-file-alt"></i> View Medical Report
+                                </a>
+
+                                {% else %}
+                                    <!-- Rejected appointments -->
+                                    <span class="text-muted">No actions available</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No appointments found. Patients can book appointments with you through their dashboard.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Report Requests (Original feature) -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h4><i class="fas fa-file-medical"></i> Report Requests</h4>
+        {% if reports %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Patient</th>
+                            <th>Report Type</th>
+                            <th>Requested Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td>{{ report.patient_name }}</td>
+                            <td>{{ report.report_name }}</td>
+                            <td>{{ report.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if report.status == 'completed' else 'warning' }}">
+                                    {{ report.status.title() }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if report.status == 'pending' %}
+                                    <a href="{{ url_for('upload_report', report_id=report.id) }}" 
+                                       class="btn btn-sm btn-primary">
+                                        <i class="fas fa-upload"></i> Upload Report
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Completed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No report requests found.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- My Patients -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h4><i class="fas fa-users"></i> My Patients</h4>
+        {% if patients %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr>
+                            <td>{{ patient.name }}</td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.phone }}</td>
+                            <td>{{ patient.age }}</td>
+                            <td>{{ patient.gender }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No patients assigned yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
